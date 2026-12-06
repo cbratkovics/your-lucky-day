@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          # Nothing to install anywhere in this workflow, so there is nothing to cache.
+          # The root has no dependencies. The Reddit app installs its own lockfile below.
           package-manager-cache: false
 
       # Core and worker tests. The root has zero dependencies, so no npm install.
@@ -27,3 +27,11 @@ jobs:
       - name: Reddit route and client tests
         working-directory: apps/reddit
         run: node --import ./test/register.js --test "test/*.test.js"
+
+      - name: Build Reddit bundles and verify the release CLI
+        working-directory: apps/reddit
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          ./node_modules/.bin/devvit --version
+          ./node_modules/.bin/devvit upload --help
